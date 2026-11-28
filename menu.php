@@ -70,6 +70,9 @@ $poco_stock = $conexion->query($sql2)->fetchAll();
     <main>
 
         <h2>¿Qué vas a hacer hoy?</h2>
+<p style="color: black; text-align: center;">
+    Rol: <?= htmlspecialchars($_SESSION['rol'] ?? '') ?>
+</p>
 
         <!-- OPCIONES DEL SISTEMA -->
         <section class="opciones">
@@ -91,7 +94,7 @@ $poco_stock = $conexion->query($sql2)->fetchAll();
                 <h3>Registrar Salida</h3>
                 <p>Salida o venta de productos</p>
             </a>
-
+            <?php if(($_SESSION['rol'] ?? '') == 'administrador'){ ?>
             <a href="#" class="tarjeta proveedores">
                 <div class="icono">♙</div>
                 <h3>Proveedores</h3>
@@ -103,7 +106,7 @@ $poco_stock = $conexion->query($sql2)->fetchAll();
                 <h3>Productos</h3>
                 <p>Consulta y administración</p>
             </a>
-
+            <?php } ?>
             <a href="#" class="tarjeta reportes">
                 <div class="icono">▥</div>
                 <h3>Reportes</h3>

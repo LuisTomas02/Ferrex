@@ -305,3 +305,96 @@ footer {
     background-color: #444;
     color: white;
 }
+/* DISEÑO DEL LOGIN */
+
+.login-body {
+    background-color: orange;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.login-form {
+    width: 100%;
+    max-width: 450px;
+    background-color: rgb(255, 254, 253);
+    padding: 30px;
+    border: 3px solid white;
+    border-radius: 20px;
+    margin: 0;
+}
+
+.login-logo {
+    display: block;
+    width: 100%;
+    max-width: 280px;
+    height: auto;
+    margin: 0 auto 20px;
+}
+
+.login-form h2 {
+    color: #222;
+    font-size: 26px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-form label {
+    display: block;
+    color: #333;
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.login-form input {
+    width: 100%;
+    background-color: #f5f5f5;
+    color: #222;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+.login-form input:focus {
+    border-color: #bd6800;
+    background-color: white;
+}
+
+.login-boton {
+    width: 100%;
+    background-color: #bd6800;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-boton:hover {
+    background-color: #995400;
+}
+
+/* LOGIN PARA CELULARES */
+
+@media (max-width: 480px) {
+    .login-form {
+        padding: 20px;
+    }
+
+    .login-logo {
+        max-width: 220px;
+    }
+
+    .login-form h2 {
+        font-size: 22px;
+    }
+}

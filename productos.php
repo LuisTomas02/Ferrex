@@ -6,35 +6,37 @@ if(!isset($_SESSION['id_usuario'])){
     exit();
 }
 
-require_once('clases/Conexion.php');
+if(($_SESSION['rol'] ?? '') != 'administrador'){
+    http_response_code(403);
+    exit('No tienes permiso para acceder a esta página');
+}
 
-$instancia = new Conexion();
-$conexion = $instancia->conectar();
+require_once('clases/producto.php');
 
-$mensaje = "";
+$producto = new Producto();
 
-if(isset($_POST['guardar'])){
+$categorias = $producto->categorias();
+$proveedores = $producto->proveedores();
+$productos = $producto->listar();
 
-    $nombre = trim($_POST['nombre']);
-    $descripcion = $_POST['descripcion'];
-    $precio = $_POST['precio'];
-    $minimo = $_POST['stock_minimo'];
+$mensaje = $_SESSION['mensaje_producto'] ?? "";
+unset($_SESSION['mensaje_producto']);
 
-    if($nombre != "" && is_numeric($precio) && $precio >= 0
-        && filter_var($minimo, FILTER_VALIDATE_INT) !== false
-        && $minimo >= 0){
+if(empty($_SESSION['csrf_productos'])){
+    $_SESSION['csrf_productos'] = bin2hex(random_bytes(32));
+}
 
-        $sql = "INSERT INTO productos
-                (nombre, descripcion, precio, stock, stock_minimo)
-                VALUES (?, ?, ?, 0, ?)";
+$editando = null;
 
-        $consulta = $conexion->prepare($sql);
-        $consulta->execute([$nombre, $descripcion, $precio, $minimo]);
+if(isset($_GET['editar'])){
+    $id = filter_var($_GET['editar'], FILTER_VALIDATE_INT);
 
-        $mensaje = "Producto registrado correctamente";
+    if($id !== false && $id > 0){
+        $editando = $producto->obtener($id);
 
-    }else{
-        $mensaje = "Revisa los datos del producto";
+        if(!$editando){
+            $mensaje = "Producto no encontrado";
+        }
     }
 }
 ?>
@@ -43,68 +45,211 @@ if(isset($_POST['guardar'])){
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Productos - Ferrex</title>
 
     <link rel="stylesheet" href="css/bootstrap.css">
     <link rel="stylesheet" href="css/styles.css">
-
-    <style>
-        .formulario {
-            width: 450px;
-            max-width: 90%;
-            margin: 30px auto;
-            padding: 25px;
-            background: white;
-            border-radius: 10px;
-            color: black;
-        }
-
-        .formulario input {
-            width: 100%;
-            padding: 10px;
-            margin-bottom: 15px;
-        }
-
-        .guardar {
-            background: #b86b00;
-            color: white;
-            padding: 10px;
-            border: none;
-            border-radius: 5px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/productos.css">
 </head>
+
 <body>
 
     <div class="formulario">
 
-        <h2 style="color: black;">Registrar producto</h2>
+        <h2><?= $editando ? 'Editar producto' : 'Registrar producto' ?></h2>
 
-        <form method="POST">
+        <form action="controladores/productos.php" method="POST">
 
-            <label>Nombre</label>
-            <input type="text" name="nombre" maxlength="100" required>
+            <input type="hidden" name="csrf"
+                   value="<?= htmlspecialchars($_SESSION['csrf_productos']) ?>">
 
-            <label>Descripción</label>
-            <input type="text" name="descripcion" maxlength="150">
+            <input type="hidden" name="id_producto"
+                   value="<?= $editando['id_producto'] ?? 0 ?>">
 
-            <label>Precio</label>
-            <input type="number" name="precio" step="0.01" min="0" required>
+            <div class="campos">
 
-            <label>Stock mínimo</label>
-            <input type="number" name="stock_minimo" min="0" required>
+                <div>
+                    <label>Código del producto</label>
+                    <input type="text" name="codigo" maxlength="50"
+                           value="<?= htmlspecialchars($editando['codigo'] ?? '') ?>">
+                </div>
+
+                <div>
+                    <label>Nombre</label>
+                    <input type="text" name="nombre" maxlength="100"
+                           value="<?= htmlspecialchars($editando['nombre'] ?? '') ?>"
+                           required>
+                </div>
+
+                <div>
+                    <label>Descripción</label>
+                    <input type="text" name="descripcion" maxlength="150"
+                           value="<?= htmlspecialchars($editando['descripcion'] ?? '') ?>">
+                </div>
+
+                <div>
+                    <label>Stock mínimo</label>
+                    <input type="number" name="stock_minimo" min="0"
+                           value="<?= $editando['stock_minimo'] ?? 5 ?>"
+                           required>
+                </div>
+
+                <div>
+                    <label>Costo de compra</label>
+                    <input type="number" name="costo" step="0.01" min="0"
+                           value="<?= $editando['costo'] ?? '' ?>">
+                </div>
+
+                <div>
+                    <label>Precio</label>
+                    <input type="number" name="precio" step="0.01" min="0"
+                           value="<?= $editando['precio'] ?? '' ?>"
+                           required>
+                </div>
+
+                <div>
+                    <label>Categoría</label>
+                    <select name="id_categoria">
+
+                        <option value="">Seleccionar categoría</option>
+
+                        <?php foreach($categorias as $c){ ?>
+
+                            <option value="<?= $c['id_categoria'] ?>"
+                                <?= ($editando['id_categoria'] ?? '') == $c['id_categoria']
+                                    ? 'selected' : '' ?>>
+
+                                <?= htmlspecialchars($c['nombre']) ?>
+
+                            </option>
+
+                        <?php } ?>
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Proveedor</label>
+                    <select name="id_proveedor">
+
+                        <option value="">Seleccionar proveedor</option>
+
+                        <?php foreach($proveedores as $p){ ?>
+
+                            <option value="<?= $p['id_proveedor'] ?>"
+                                <?= ($editando['id_proveedor'] ?? '') == $p['id_proveedor']
+                                    ? 'selected' : '' ?>>
+
+                                <?= htmlspecialchars($p['nombre']) ?>
+
+                            </option>
+
+                        <?php } ?>
+
+                    </select>
+                </div>
+
+            </div>
 
             <button class="guardar" name="guardar">
-                Guardar producto
+                <?= $editando ? 'Guardar cambios' : 'Guardar producto' ?>
+            </button>
+
+            <?php if($editando){ ?>
+
+                <a class="cancelar" href="productos.php">
+                    Cancelar edición
+                </a>
+
+            <?php } ?>
+
+        </form>
+
+        <p class="mensaje"><?= htmlspecialchars($mensaje) ?></p>
+
+        <a class="regresar" href="index.php">Regresar al menú</a>
+
+    </div>
+
+    <div class="lista-productos">
+
+        <h2>Productos registrados</h2>
+
+        <input type="text" id="buscar" class="buscar-producto"
+               placeholder="Buscar por nombre, código o categoría...">
+
+        <div class="tabla-responsive">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Proveedor</th>
+                        <th>Costo</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Mínimo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php foreach($productos as $p){ ?>
+
+                        <tr>
+                            <td><?= $p['id_producto'] ?></td>
+                            <td><?= htmlspecialchars($p['codigo'] ?? '-') ?></td>
+                            <td><?= htmlspecialchars($p['nombre']) ?></td>
+                            <td><?= htmlspecialchars($p['categoria'] ?? 'Sin categoría') ?></td>
+                            <td><?= htmlspecialchars($p['proveedor'] ?? 'Sin proveedor') ?></td>
+                            <td><?= $p['costo'] ?? '-' ?></td>
+                            <td><?= $p['precio'] ?></td>
+                            <td><?= $p['stock'] ?></td>
+                            <td><?= $p['stock_minimo'] ?></td>
+
+                           <td>
+    <div class="acciones">
+
+        <a class="editar"
+           href="productos.php?editar=<?= $p['id_producto'] ?>">
+            Editar
+        </a>
+
+        <form action="controladores/productos.php" method="POST"
+              onsubmit="return confirm('¿Deseas eliminar este producto?')">
+
+            <input type="hidden" name="csrf"
+                   value="<?= htmlspecialchars($_SESSION['csrf_productos']) ?>">
+
+            <input type="hidden" name="id_producto"
+                   value="<?= $p['id_producto'] ?>">
+
+            <button class="eliminar" name="eliminar">
+                Eliminar
             </button>
 
         </form>
 
-        <p><?= $mensaje ?></p>
+    </div>
+</td>
+                        </tr>
 
-        <a href="index.php">Regresar al menú</a>
+                    <?php } ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </div>
+
+    <script src="js/productos.js"></script>
 
 </body>
 </html>
