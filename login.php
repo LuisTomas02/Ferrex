@@ -1,49 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Ferrex</title>
 
-    <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
-    <link rel="stylesheet" type="text/css" href="css/styles.css">
+    <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" href="css/styles.css">
 
-    <script src="js/jquery.min.js"></script>
-
+    
 </head>
-<body style="background-color: orange;">
 
-    <div class="container">
+<body class="login-body">
 
-        <div class="row">
+    <form class="login-form" action="controladores/validar.php" method="POST">
 
-            <div align="center" class="offset-3 col-6" style="margin-top: 200px">
+        <img src="img/Ferrex.jpeg" class="login-logo" alt="Ferrex">
 
-                <form action="controladores/validar.php" method="POST">
+        <h2>Iniciar Sesión</h2>
 
-                    <div>
-                        <img src="img/Ferrex.jpeg" width="90%" height="90%">
-                    </div>
+        <label for="nombre_usuario">Usuario</label>
+        <input type="text" id="nombre_usuario" name="nombre_usuario"
+               placeholder="Ingresa tu usuario" required>
 
-                    <h2>Iniciar Sesión</h2>
-                    <label class="texto">Usuario</label>
+        <label for="clave">Contraseña</label>
+        <input type="password" id="clave" name="clave"
+               placeholder="Ingresa tu contraseña" required>
 
-                    <input type="text" name="nombre_usuario" class="form-control">
-                    <label class="texto">Contraseña</label>
+        <button type="submit" class="login-boton">Comenzar</button>
 
-                    <input type="text" name="clave" class="form-control">
-                    <br>
-
-                    <input class="theme-primary btn-solid" type="submit" value="Comenzar">
-
-                </form>
-
-            </div>
-
-        </div>
-
-    </div>
+    </form>
 
 </body>
 </html>

@@ -1,8 +1,9 @@
 <?php
-    include('menu.php');
-?>
-        <h2>Bienvenido(a) <?=$_SESSION['nombre_completo'] ?> </h2>
+session_start();
 
-    </body>
-    
-</html>
+if(!isset($_SESSION['id_usuario'])){
+    header('location: login.php');
+    exit();
+}
+
+require_once('menu.php');

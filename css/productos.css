@@ -1,0 +1,196 @@
+.formulario {
+    width: 850px;
+    max-width: 95%;
+    margin: 20px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    color: black;
+}
+
+.formulario form {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: white;
+}
+
+.formulario h2,
+.lista-productos h2 {
+    color: black;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.formulario label {
+    display: block;
+    color: #333;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.formulario input,
+.formulario select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #f5f5f5;
+    color: black;
+    font-size: 16px;
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 20px;
+}
+
+.guardar {
+    width: 100%;
+    background: #b86b00;
+    color: white;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.guardar:hover {
+    background: #995400;
+}
+
+.regresar {
+    display: block;
+    text-align: center;
+    margin-top: 15px;
+    color: #b86b00;
+}
+
+.mensaje {
+    text-align: center;
+    margin-top: 15px;
+    color: black;
+}
+
+.lista-productos {
+    width: 95%;
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    color: black;
+}
+
+.tabla-responsive {
+    overflow-x: auto;
+}
+
+.lista-productos table {
+    width: 100%;
+    min-width: 850px;
+    font-size: 14px;
+}
+
+.lista-productos th {
+    background: #b86b00;
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+}
+
+.lista-productos td {
+    padding: 12px;
+}
+
+.lista-productos tr:hover td {
+    background: #f5f5f5;
+}
+
+.buscar-producto {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #f5f5f5;
+    color: black;
+    font-size: 15px;
+}
+
+.buscar-producto:focus {
+    outline: none;
+    border-color: #b86b00;
+}
+
+/* Diseño para celulares */
+@media (max-width: 600px) {
+    .campos {
+        grid-template-columns: 1fr;
+    }
+
+    .formulario {
+        padding: 15px;
+    }
+}
+/* BOTON EDITAR */
+
+.editar {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.editar:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+/* BOTON CANCELAR */
+
+.cancelar {
+    display: block;
+    text-align: center;
+    background: #555;
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.cancelar:hover {
+    background: #333;
+    color: white;
+}
+.acciones {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.acciones form {
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+}
+
+.eliminar {
+    background: #dc2626;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.eliminar:hover {
+    background: #b91c1c;
+}
