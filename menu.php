@@ -1,219 +1,326 @@
 <?php
+if(session_status() !== PHP_SESSION_ACTIVE){
+    session_start();
+}
 
 if(!isset($_SESSION['id_usuario'])){
     header('location: login.php');
     exit();
 }
 
-require_once('clases/Conexion.php');
+require_once(__DIR__ . '/clases/Conexion.php');
 
 $instancia = new Conexion();
 $conexion = $instancia->conectar();
 
-$sql = "SELECT movimientos.fecha,
-               movimientos.tipo,
-               productos.nombre,
-               movimientos.cantidad
-        FROM movimientos
-        INNER JOIN productos
-        ON movimientos.id_producto = productos.id_producto
-        ORDER BY movimientos.fecha DESC
-        LIMIT 5";
+$administrador = ($_SESSION['rol'] ?? '') == 'administrador';
 
-$movimientos = $conexion->query($sql)->fetchAll();
+// Últimos movimientos
+$movimientos = $conexion->query(
+    "SELECT movimientos.fecha, movimientos.tipo,
+            productos.nombre, movimientos.cantidad
+     FROM movimientos
+     INNER JOIN productos
+     ON movimientos.id_producto = productos.id_producto
+     ORDER BY movimientos.fecha DESC
+     LIMIT 5"
+)->fetchAll();
 
-$sql2 = "SELECT nombre, stock, stock_minimo
-         FROM productos
-         WHERE stock <= stock_minimo
-         ORDER BY stock ASC
-         LIMIT 5";
+// Productos con poco stock
+$poco_stock = $conexion->query(
+    "SELECT nombre, stock, stock_minimo
+     FROM productos
+     WHERE stock <= stock_minimo
+     ORDER BY stock ASC
+     LIMIT 5"
+)->fetchAll();
 
-$poco_stock = $conexion->query($sql2)->fetchAll();
+// Cantidad de alertas
+$alertas = $conexion->query(
+    "SELECT COUNT(*) FROM productos
+     WHERE stock <= stock_minimo"
+)->fetchColumn();
 
+// Opciones del menú
+$opciones = [
+    ['Inventario', 'Consultar existencias', 'inventario.php', 'inventario', '▤'],
+    ['Registrar entrada', 'Ingreso de mercancía', 'entrada.php', 'entrada', '📥'],
+    ['Registrar salida', 'Salida de mercancía', 'salida.php', 'salida', '📤'],
+    ['Proveedores', 'Gestión de contactos', 'proveedores.php', 'proveedores', '♙'],
+    ['Productos', 'Administrar catálogo', 'productos.php', 'productos', '⬡'],
+    ['Reportes', 'Movimientos y existencias', 'reportes.php', 'reportes', '▥']
+];
 ?>
 
 <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Ferrex</title>
-        <link rel="stylesheet" type="text/css" href="css/bootstrap.css">
-        <link rel="stylesheet" type="text/css" href="css/styles.css">
-        <script src="js/bootstrap.js"></script>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <title>Ferrex - Menú principal</title>
+
+    <link rel="stylesheet" href="css/bootstrap.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/menu.css">
 </head>
-<!-- ENCABEZADO -->
+
+<body class="menu-body">
+
     <header class="encabezado">
 
         <div class="logo">
-            <img src="../img/Ferrex.png" alt="Logo Ferrex">
+            <img src="img/Ferrex.jpeg" alt="Logo Ferrex">
         </div>
 
         <div class="buscador">
-            <input type="text" placeholder="Buscar en el sistema...">
-            <span>Ctrl K</span>
+            <input type="text" id="buscar-menu"
+                   placeholder="Buscar módulo..."
+                   aria-label="Buscar módulo">
+            <span>Ctrl + K</span>
         </div>
 
-       <div class="iconos">
-    <button>🔔</button>
-    <button>⚙️</button>
-    <a href="controladores/cerrar_sesion.php" class="btn-cerrar">
-    Cerrar sesión
-</a>
-</div>
+        <div class="acciones-menu">
+
+            <div class="usuario-menu">
+                <strong>
+                    <?= htmlspecialchars($_SESSION['nombre_usuario'] ?? '') ?>
+                </strong>
+
+                <small>
+                    <?= htmlspecialchars(ucfirst($_SESSION['rol'] ?? '')) ?>
+                </small>
+            </div>
+
+            <!-- Notificaciones -->
+            <details class="desplegable">
+
+                <summary title="Notificaciones">
+                    🔔
+                    <?php if($alertas > 0){ ?>
+                        <span class="contador"><?= $alertas ?></span>
+                    <?php } ?>
+                </summary>
+
+                <div class="ventana-menu">
+
+                    <h3>Notificaciones</h3>
+
+                    <?php if(empty($poco_stock)){ ?>
+
+                        <p>No tienes alertas pendientes.</p>
+
+                    <?php } ?>
+
+                    <?php foreach($poco_stock as $p){ ?>
+
+                        <div class="aviso">
+                            <strong><?= htmlspecialchars($p['nombre']) ?></strong>
+                            <p>
+                                Stock: <?= $p['stock'] ?> |
+                                Mínimo: <?= $p['stock_minimo'] ?>
+                            </p>
+                        </div>
+
+                    <?php } ?>
+
+                    <a href="inventario.php">Ver inventario</a>
+
+                </div>
+
+            </details>
+
+            <!-- Configuración -->
+            <details class="desplegable">
+
+                <summary title="Configuración">⚙️</summary>
+
+                <div class="ventana-menu">
+
+                    <h3>Configuración</h3>
+
+                    <?php if($administrador){ ?>
+
+                        <a href="categorias.php">Administrar categorías</a>
+                        <a href="productos.php">Administrar productos</a>
+                        <a href="proveedores.php">Administrar proveedores</a>
+
+                    <?php }else{ ?>
+
+                        <p>Cuenta de empleado</p>
+                        <a href="inventario.php">Consultar inventario</a>
+
+                    <?php } ?>
+
+                    <a href="controladores/cerrar_sesion.php">
+                        Cerrar sesión
+                    </a>
+
+                </div>
+
+            </details>
+
+            <a class="btn-cerrar"
+               href="controladores/cerrar_sesion.php">
+                Cerrar sesión
+            </a>
+
+        </div>
 
     </header>
 
-
-    <!-- CONTENIDO PRINCIPAL -->
     <main>
 
         <h2>¿Qué vas a hacer hoy?</h2>
-<p style="color: black; text-align: center;">
-    Rol: <?= htmlspecialchars($_SESSION['rol'] ?? '') ?>
-</p>
 
-        <!-- OPCIONES DEL SISTEMA -->
-        <section class="opciones">
+        <p class="bienvenida">
+            Bienvenido al sistema de inventario Ferrex
+        </p>
 
-           <a href="inventario.php" class="tarjeta inventario">
-    <div class="icono">▤</div>
-    <h3>Inventario</h3>
-    <p>Revisar stock disponible</p>
-</a>
+        <div class="opciones">
 
-            <a href="#" class="tarjeta entrada">
-                <div class="icono">🛒</div>
-                <h3>Registrar Entrada</h3>
-                <p>Ingreso de mercancía</p>
-            </a>
+            <?php foreach($opciones as $o){ ?>
 
-            <a href="#" class="tarjeta salida">
-                <div class="icono">🛒</div>
-                <h3>Registrar Salida</h3>
-                <p>Salida o venta de productos</p>
-            </a>
-            <?php if(($_SESSION['rol'] ?? '') == 'administrador'){ ?>
-            <a href="#" class="tarjeta proveedores">
-                <div class="icono">♙</div>
-                <h3>Proveedores</h3>
-                <p>Gestión de contactos</p>
-            </a>
+                <?php
+                if(!$administrador &&
+                    in_array($o[3], ['productos', 'proveedores'])){
+                    continue;
+                }
 
-            <a href="productos.php" class="tarjeta productos">
-                <div class="icono">⬡</div>
-                <h3>Productos</h3>
-                <p>Consulta y administración</p>
-            </a>
-            <?php } ?>
-            <a href="#" class="tarjeta reportes">
-                <div class="icono">▥</div>
-                <h3>Reportes</h3>
-                <p>Consulta de ventas y stock</p>
-            </a>
+                $disponible = is_file(__DIR__ . '/' . $o[2]);
+                ?>
 
-        </section>
+                <a class="tarjeta <?= $o[3] ?>"
+                   <?php if($disponible){ ?>
+                       href="<?= $o[2] ?>"
+                   <?php }else{ ?>
+                       aria-disabled="true"
+                   <?php } ?>
+                   data-modulo>
 
+                    <div class="icono"><?= $o[4] ?></div>
 
-        <!-- TABLAS DE INFORMACION -->
-        <section class="panel">
+                    <h3><?= $o[0] ?></h3>
 
-            <!-- ULTIMOS MOVIMIENTOS -->
-            <div class="movimientos">
+                    <p><?= $o[1] ?></p>
 
-                <h3>◷ &nbsp; Últimos movimientos</h3>
+                    <?php if(!$disponible){ ?>
+                        <small>En desarrollo</small>
+                    <?php } ?>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Fecha</th>
-                            <th>Tipo</th>
-                            <th>Producto</th>
-                            <th>Cantidad</th>
-                        </tr>
-                    </thead>
+                </a>
 
-                <tbody>
-
-    <?php foreach($movimientos as $m){ ?>
-
-        <tr>
-            <td><?= date('d/m/Y', strtotime($m['fecha'])) ?></td>
-
-            <td>
-                <?php if($m['tipo'] == 'Entrada'){ ?>
-                    <span class="etiqueta entrada-t">Entrada</span>
-                <?php }else{ ?>
-                    <span class="etiqueta salida-t">Salida</span>
-                <?php } ?>
-            </td>
-
-            <td><?= htmlspecialchars($m['nombre']) ?></td>
-
-            <?php if($m['tipo'] == 'Entrada'){ ?>
-                <td class="positivo">+<?= abs($m['cantidad']) ?></td>
-            <?php }else{ ?>
-                <td class="negativo">-<?= abs($m['cantidad']) ?></td>
             <?php } ?>
 
-        </tr>
+        </div>
 
-    <?php } ?>
+        <p id="sin-resultados" hidden>
+            No se encontraron módulos.
+        </p>
 
-    <?php if(empty($movimientos)){ ?>
-        <tr>
-            <td colspan="4">No hay movimientos registrados</td>
-        </tr>
-    <?php } ?>
+        <div class="panel">
 
-</tbody>
-                </table>
+            <section>
 
-            </div>
+                <h3>◷ Últimos movimientos</h3>
 
+                <div class="tabla-menu">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                            </tr>
+                        </thead>
 
-            <!-- PRODUCTOS CON POCO STOCK -->
-            <div class="poco-stock">
+                        <tbody>
 
-                <h3>⚠ &nbsp; Productos con poco stock</h3>
+                            <?php foreach($movimientos as $m){ ?>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Stock</th>
-                            <th>Mínimo</th>
-                        </tr>
-                    </thead>
+                                <?php $entrada = $m['tipo'] == 'Entrada'; ?>
 
-                    <tbody>
+                                <tr>
+                                    <td>
+                                        <?= date('d/m/Y', strtotime($m['fecha'])) ?>
+                                    </td>
 
-    <?php foreach($poco_stock as $p){ ?>
+                                    <td>
+                                        <span class="etiqueta <?= $entrada ? 'entrada-t' : 'salida-t' ?>">
+                                            <?= htmlspecialchars($m['tipo']) ?>
+                                        </span>
+                                    </td>
 
-        <tr>
-            <td>◈ &nbsp; <?= htmlspecialchars($p['nombre']) ?></td>
-            <td class="negativo"><?= $p['stock'] ?></td>
-            <td><?= $p['stock_minimo'] ?></td>
-        </tr>
+                                    <td><?= htmlspecialchars($m['nombre']) ?></td>
 
-    <?php } ?>
+                                    <td class="<?= $entrada ? 'positivo' : 'negativo' ?>">
+                                        <?= $entrada ? '+' : '-' ?>
+                                        <?= $m['cantidad'] ?>
+                                    </td>
+                                </tr>
 
-    <?php if(empty($poco_stock)){ ?>
+                            <?php } ?>
 
-        <tr>
-            <td colspan="3">No hay productos con poco stock</td>
-        </tr>
+                            <?php if(empty($movimientos)){ ?>
+                                <tr>
+                                    <td colspan="4">No hay movimientos registrados.</td>
+                                </tr>
+                            <?php } ?>
 
-    <?php } ?>
+                        </tbody>
+                    </table>
+                </div>
 
-</tbody>
-                </table>
+            </section>
 
-            </div>
+            <section>
 
-        </section>
+                <h3>⚠ Productos con poco stock</h3>
+
+                <div class="tabla-menu">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Stock</th>
+                                <th>Mínimo</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <?php foreach($poco_stock as $p){ ?>
+
+                                <tr>
+                                    <td><?= htmlspecialchars($p['nombre']) ?></td>
+                                    <td class="negativo"><?= $p['stock'] ?></td>
+                                    <td><?= $p['stock_minimo'] ?></td>
+                                </tr>
+
+                            <?php } ?>
+
+                            <?php if(empty($poco_stock)){ ?>
+                                <tr>
+                                    <td colspan="3">No hay productos con poco stock.</td>
+                                </tr>
+                            <?php } ?>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </section>
+
+        </div>
 
     </main>
 
-    <footer></footer>
+    <footer>
+        Ferrex · Sistema de control de inventario
+    </footer>
+
+    <script src="js/menu.js"></script>
+
+</body>
+</html>

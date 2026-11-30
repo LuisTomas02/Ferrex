@@ -1,0 +1,341 @@
+/* MENU PRINCIPAL */
+
+.menu-body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #d9d9d9;
+    color: #222;
+}
+
+/* ENCABEZADO */
+
+.menu-body .encabezado {
+    height: auto;
+    min-height: 100px;
+    padding: 15px 25px;
+    gap: 20px;
+}
+
+.menu-body .logo {
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.logo img {
+    display: block;
+    width: 130px;
+    height: auto;
+}
+
+.menu-body .buscador {
+    width: 350px;
+    max-width: 100%;
+    gap: 10px;
+}
+
+.buscador input {
+    font-size: 15px;
+    min-width: 0;
+}
+
+.buscador span {
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.acciones-menu {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.usuario-menu {
+    color: white;
+    text-align: right;
+}
+
+.usuario-menu strong,
+.usuario-menu small {
+    display: block;
+}
+
+/* NOTIFICACIONES Y CONFIGURACION */
+
+.desplegable {
+    position: relative;
+}
+
+.desplegable summary {
+    list-style: none;
+    position: relative;
+    cursor: pointer;
+    font-size: 27px;
+}
+
+.desplegable summary::-webkit-details-marker {
+    display: none;
+}
+
+.contador {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    background: #dc2626;
+    color: white;
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 3px 6px;
+}
+
+.ventana-menu {
+    position: absolute;
+    right: 0;
+    top: 45px;
+    width: 270px;
+    max-width: 85vw;
+    background: white;
+    color: #333;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px #0003;
+    z-index: 100;
+}
+
+.ventana-menu h3 {
+    color: #222;
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.ventana-menu a {
+    display: block;
+    color: #333;
+    padding: 10px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.ventana-menu a:hover {
+    background: #ffead5;
+}
+
+.aviso {
+    border-bottom: 1px solid #ddd;
+    padding: 10px 0;
+    font-size: 13px;
+}
+
+.aviso p {
+    color: #b91c1c;
+    margin: 5px 0 0;
+}
+
+/* CONTENIDO */
+
+.menu-body main {
+    flex: 1;
+    width: 100%;
+    max-width: 1250px;
+    padding: 25px;
+}
+
+.menu-body main h2 {
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.bienvenida {
+    text-align: center;
+    color: #555;
+    margin-bottom: 25px;
+}
+
+/* TARJETAS */
+
+.menu-body .opciones {
+    max-width: 950px;
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.menu-body .tarjeta {
+    height: auto;
+    min-height: 125px;
+    padding: 18px;
+    border-radius: 12px;
+    display: block;
+}
+
+.menu-body .tarjeta h3 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 8px 0;
+    color: inherit;
+}
+
+.menu-body .tarjeta p {
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.menu-body .icono {
+    font-size: 28px;
+}
+
+.tarjeta[aria-disabled="true"] {
+    cursor: default;
+}
+
+.tarjeta small {
+    display: block;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.tarjeta[hidden],
+#sin-resultados[hidden] {
+    display: none !important;
+}
+
+#sin-resultados {
+    text-align: center;
+    padding: 20px;
+}
+
+/* TABLAS */
+
+.menu-body .panel {
+    padding: 25px;
+    gap: 25px;
+    border: 1px solid #bbb;
+    border-radius: 10px;
+}
+
+.menu-body .panel section {
+    min-width: 0;
+}
+
+.menu-body .panel h3 {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 18px;
+}
+
+.tabla-menu {
+    overflow-x: auto;
+}
+
+.menu-body table {
+    font-size: 14px;
+    min-width: 300px;
+}
+
+.menu-body th,
+.menu-body td {
+    padding: 12px 8px;
+}
+
+.menu-body th {
+    background: #f5f5f5;
+    font-weight: bold;
+}
+
+.menu-body .etiqueta {
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* PIE DE PAGINA */
+
+.menu-body footer {
+    height: auto;
+    padding: 18px;
+    background: #f49a08;
+    color: #222;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* DISEÑO RESPONSIVO */
+
+@media (max-width: 1000px) {
+
+    .menu-body .encabezado {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .menu-body .buscador {
+        order: 3;
+        width: 100%;
+    }
+
+    .acciones-menu {
+        order: 2;
+    }
+
+    .menu-body .panel {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .menu-body .encabezado {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .logo img {
+        width: 100px;
+    }
+
+    .acciones-menu {
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .usuario-menu {
+        font-size: 12px;
+    }
+
+    .acciones-menu .btn-cerrar {
+        margin: 0;
+        font-size: 12px;
+    }
+
+    .menu-body main {
+        padding: 15px;
+    }
+
+    .menu-body main h2 {
+        font-size: 23px;
+    }
+
+    .menu-body .opciones {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .menu-body .tarjeta {
+        padding: 12px;
+    }
+
+    .menu-body .tarjeta h3 {
+        font-size: 15px;
+    }
+
+    .menu-body .panel {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .menu-body .opciones {
+        grid-template-columns: 1fr;
+    }
+}

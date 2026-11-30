@@ -170,6 +170,9 @@ if(isset($_GET['editar'])){
         <p class="mensaje"><?= htmlspecialchars($mensaje) ?></p>
 
         <a class="regresar" href="index.php">Regresar al menú</a>
+        <a class="regresar" href="categorias.php">
+    Administrar categorías
+</a>
 
     </div>
 
